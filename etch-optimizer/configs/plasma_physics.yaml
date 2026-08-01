@@ -1,0 +1,66 @@
+# Feature-scale profile simulator constants.
+#
+# IMPORTANT: these are SIMPLIFIED, ILLUSTRATIVE scaling laws and physical
+# constants, not calibrated to any real chamber. They're chosen to be
+# qualitatively correct (higher pressure -> less anisotropic, higher bias
+# power -> more vertical, etc.) and to land in a plausible order-of-magnitude
+# range for GaAs/Cl2/BCl3 ICP-RIE based on literature. If you have real
+# calibration data (measured etch rate/angle at known settings), tune these
+# constants until simulated output matches -- that's the intended workflow,
+# not "trust these numbers as-is."
+
+flux_scaling:
+  # ion_flux[arbitrary units] = ion_flux_coeff * icp_power_w / sqrt(pressure_mtorr)
+  ion_flux_coeff: 0.012
+  # neutral_flux[arbitrary units] = neutral_flux_coeff * total_reactive_gas_flow_sccm
+  neutral_flux_coeff: 1.0
+
+ion_energy:
+  # E_ion[eV] = ev_per_watt * bias_power_w  (crude linear proxy for DC self-bias)
+  ev_per_watt: 3.5
+  # threshold sputtering model: yield prefactor ~ max(sqrt(E) - sqrt(E_threshold), 0)
+  threshold_ev: 20.0
+
+angular_spread:
+  # ion angular distribution is a Gaussian around vertical incidence, with
+  # spread widening at higher pressure (more sheath collisional scattering)
+  base_sigma_deg: 6.0
+  pressure_widening_deg_per_mtorr: 0.5
+  # neutral flux is treated as a cosine-weighted (Lambertian) hemispherical
+  # distribution -- effectively isotropic, no free parameter needed
+
+sputter_yield:
+  # simplified angular yield curve Y(theta)/Y(0) = cos(theta)*(1 + k*sin(theta)^2)
+  # peaks off-normal (~40-55 deg depending on k) then falls to 0 at grazing,
+  # in line with the general shape of measured sputtering yield curves.
+  angular_peak_k: 3.0
+  # relative physical-sputter susceptibility of mask vs GaAs (mask is
+  # typically harder/denser oxide or nitride -> lower physical sputter yield)
+  mask_sputter_yield_ratio: 0.12
+
+chemistry:
+  # GaAs is highly reactive with Cl radicals (spontaneous chemical etch
+  # component); SiO2/SiNx masks are comparatively inert to Cl chemistry.
+  gaas_chem_reactivity: 1.0
+  mask_chem_reactivity: 0.02
+  # fraction of the passivation gas (BCl3/N2-like) in the reactive mix
+  # suppresses chemical etch on surfaces NOT actively ion-bombarded
+  # (sidewalls) -- this is the mechanism that produces vertical profiles
+  passivation_strength_coeff: 1.4
+
+rate_calibration:
+  # overall rate multiplier tuned so a "typical" recipe (~400W ICP, 70W
+  # bias, 4 mTorr, ~30 sccm total flow) lands near literature-reported
+  # GaAs etch rates of several hundred nm/min at normal incidence, full
+  # visibility. Tune this first if your real measured rates are
+  # consistently off by a roughly constant factor.
+  global_rate_nm_per_min: 8.8
+
+grid:
+  nx: 90
+  ny: 150
+  max_depth_budget_nm: 6000  # sizing safety ceiling, see simulate.py
+  feature_width_nm: 600  # default trench opening width if not specified
+  visibility_recompute_every_n_steps: 2
+  n_ion_rays: 7
+  n_neutral_rays: 9

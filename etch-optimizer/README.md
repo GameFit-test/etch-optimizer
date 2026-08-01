@@ -135,6 +135,42 @@ from etch_optimizer import database
 df = database.fetch_all_runs_df("data/etch_runs.db")
 ```
 
+## Physics-based feature-scale profile simulator (optional, separate from the optimizer)
+
+`scripts/simulate_profile.py` is a genuinely physics-based 2D cross-section
+simulator -- ion-angle-dependent sputtering yield, ballistic
+shadowing/visibility (the mechanism behind RIE lag and undercut), and
+ion-enhanced chemical etching with sidewall passivation. It's built on
+real published feature-scale etch simulation techniques, not a black box.
+
+**What it is NOT:** a calibrated match to your chamber. The translation
+from your knobs (ICP power, bias power, pressure, gas flows) into ion
+energy/flux uses simplified scaling laws documented in
+`configs/plasma_physics.yaml` -- tune those constants against your own
+measured data if you want closer quantitative agreement. It's also
+**completely independent from the Bayesian optimizer** -- it never reads
+or writes `data/etch_runs.db` or `data/ax_client_state.json`, so simulated
+results can never contaminate your real experimental model.
+
+```bash
+python scripts/simulate_profile.py \
+    --material GaAs --mask SiNx --mask-thickness-nm 300 \
+    --mounting chip_with_grease --sample-form diced_chip --sample-size 10 \
+    --icp-power 400 --bias-power 100 --pressure 3 \
+    --primary-gas-flow 6 --passivation-gas-flow 24 --o2-flow 0 \
+    --temperature 25 --time 140
+```
+
+Reports simulated depth, sidewall angle, floor roughness, mask
+consumption, and emergent selectivity (selectivity isn't an input here --
+it emerges from the physics, same as it would on a real tool), plus a
+rendered cross-section PNG showing the actual simulated material grid.
+
+`tests/test_profile_sim.py` locks in the qualitative physics: higher bias
+power increases verticality, higher pressure decreases it, more
+passivation gas increases it -- these are the checks that actually matter,
+since the underlying constants are explicitly uncalibrated.
+
 ## Project layout
 
 ```
