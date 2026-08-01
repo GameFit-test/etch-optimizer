@@ -1,0 +1,33 @@
+# Multi-objective definitions for Ax multi-objective (Pareto) optimization.
+# `threshold` = objective threshold used for hypervolume calculation.
+# Ax convention: thresholds should be a bit worse than the worst acceptable
+# outcome ("nothing worse than this counts toward improving the Pareto front").
+#
+# sidewall_angle_error_deg = abs(90 - measured_sidewall_angle_deg), computed
+# automatically -- you log the raw measured angle, not the error.
+
+objectives:
+  etch_rate_nm_min:
+    direction: maximize
+    threshold: 30.0
+    description: "Vertical etch rate, nm/min (profilometry or SEM cross-section / time)"
+
+  selectivity:
+    direction: maximize
+    threshold: 1.5
+    description: "Film etch rate / mask etch rate"
+
+  sidewall_angle_error_deg:
+    direction: minimize
+    threshold: 20.0
+    description: "abs(90 - sidewall angle), degrees. 0 = perfectly vertical."
+
+  roughness_rms_nm:
+    direction: minimize
+    threshold: 25.0
+    description: "Etched-surface RMS roughness, nm (AFM)"
+
+  uniformity_pct_range:
+    direction: minimize
+    threshold: 15.0
+    description: "(max-min)/mean etch depth across sample, percent"

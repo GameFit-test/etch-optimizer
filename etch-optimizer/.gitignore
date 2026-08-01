@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Run history / model state / exported recipes are your real lab data --
+# decide deliberately whether these belong in git (small teams sometimes
+# version them for full traceability) or should be backed up elsewhere
+# (e.g. a shared drive, DB server). Ignored by default:
+data/*.db
+data/ax_client_state.json
+data/recipes/
+data/plots/
+!data/.gitkeep

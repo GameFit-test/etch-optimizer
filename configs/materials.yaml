@@ -1,0 +1,108 @@
+# Per-material physical parameter bounds and gas chemistry.
+#
+# The optimizer works internally in NORMALIZED [0,1] "dial" space
+# (icp_power_frac, bias_power_frac, pressure_frac, primary_gas_frac,
+# passivation_gas_frac, o2_frac, temperature_frac) so a single Ax search
+# space can span every material system. This file maps those dials to real
+# physical units + real gas species per material. Add a new material by
+# adding a block here -- no code changes required.
+
+materials:
+  Si:
+    chemistry_family: fluorine_bosch
+    primary_gas: SF6
+    passivation_gas: C4F8
+    icp_power_w: [200, 1500]
+    bias_power_w: [0, 300]
+    pressure_mtorr: [5, 50]
+    primary_gas_flow_sccm: [10, 130]
+    passivation_gas_flow_sccm: [0, 100]
+    o2_flow_sccm: [0, 20]
+    temperature_c: [-20, 60]
+
+  SiO2:
+    chemistry_family: fluorocarbon
+    primary_gas: CHF3
+    passivation_gas: CF4
+    icp_power_w: [200, 1200]
+    bias_power_w: [50, 400]
+    pressure_mtorr: [5, 40]
+    primary_gas_flow_sccm: [5, 60]
+    passivation_gas_flow_sccm: [0, 40]
+    o2_flow_sccm: [0, 15]
+    temperature_c: [0, 40]
+
+  SiNx:
+    chemistry_family: fluorocarbon
+    primary_gas: CHF3
+    passivation_gas: SF6
+    icp_power_w: [200, 1200]
+    bias_power_w: [30, 350]
+    pressure_mtorr: [5, 40]
+    primary_gas_flow_sccm: [5, 60]
+    passivation_gas_flow_sccm: [0, 40]
+    o2_flow_sccm: [0, 15]
+    temperature_c: [0, 40]
+
+  GaAs:
+    chemistry_family: chlorine
+    primary_gas: Cl2
+    passivation_gas: BCl3
+    icp_power_w: [200, 1200]
+    bias_power_w: [0, 250]
+    pressure_mtorr: [2, 30]
+    primary_gas_flow_sccm: [5, 60]
+    passivation_gas_flow_sccm: [0, 40]
+    o2_flow_sccm: [0, 10]
+    temperature_c: [10, 60]
+
+  InP:
+    chemistry_family: chlorine_methane
+    primary_gas: Cl2
+    passivation_gas: CH4
+    icp_power_w: [150, 1000]
+    bias_power_w: [0, 200]
+    pressure_mtorr: [2, 25]
+    primary_gas_flow_sccm: [3, 40]
+    passivation_gas_flow_sccm: [0, 20]
+    o2_flow_sccm: [0, 8]
+    temperature_c: [10, 60]
+
+  AlGaAs:
+    chemistry_family: chlorine
+    primary_gas: BCl3
+    passivation_gas: Cl2
+    icp_power_w: [200, 1200]
+    bias_power_w: [0, 250]
+    pressure_mtorr: [2, 30]
+    primary_gas_flow_sccm: [5, 50]
+    passivation_gas_flow_sccm: [0, 40]
+    o2_flow_sccm: [0, 10]
+    temperature_c: [10, 60]
+
+  GaN:
+    chemistry_family: chlorine
+    primary_gas: Cl2
+    passivation_gas: BCl3
+    icp_power_w: [300, 1500]
+    bias_power_w: [20, 300]
+    pressure_mtorr: [2, 20]
+    primary_gas_flow_sccm: [5, 50]
+    passivation_gas_flow_sccm: [0, 40]
+    o2_flow_sccm: [0, 10]
+    temperature_c: [10, 60]
+
+# shared time bound (seconds) -- not normalized, applies to all materials
+time_s: [5, 1800]
+
+mask_materials:
+  options: [photoresist, Ni, SiO2_hardmask, Cr, Al, Al2O3]
+
+mounting_methods:
+  options: [chip_no_grease, chip_with_grease, chip_wax_carrier, full_wafer_esc, full_wafer_mechanical_clamp]
+
+sample_forms:
+  options: [full_wafer, diced_chip]
+
+# sample size context (mm, diagonal or diameter as appropriate)
+sample_size_mm: [2, 300]
